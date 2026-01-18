@@ -20,6 +20,7 @@ use bevy::ecs::observer::Observer;
 use bevy::ecs::query::Changed;
 use bevy::ecs::resource::Resource;
 use bevy::ecs::schedule::IntoScheduleConfigs;
+use bevy::ecs::schedule::common_conditions::resource_changed;
 use bevy::ecs::system::Query;
 use bevy::ecs::world::DeferredWorld;
 use bevy::input_focus::InputFocus;
@@ -35,7 +36,7 @@ use cosmic_text::{Buffer, Change, Edit, Editor, Metrics, Wrap};
 use edit::{
     cursor_blink_system, mouse_wheel_scroll, on_drag_text_input, on_focused_keyboard_input,
     on_move_clear_multi_click, on_multi_click_set_selection, on_text_input_pressed,
-    process_text_input_queues,
+    process_text_input_queues, reset_cursor_blink_on_receive_focus,
 };
 use render::{extract_text_input_nodes, extract_text_input_prompts};
 use text_input_pipeline::{
@@ -59,6 +60,7 @@ impl Plugin for TextInputPlugin {
                         .before(AssetEventSystems),
                     (
                         cursor_blink_system,
+                        reset_cursor_blink_on_receive_focus.run_if(resource_changed::<InputFocus>),
                         mouse_wheel_scroll,
                         process_text_input_queues,
                         update_text_input_contents,
@@ -93,7 +95,7 @@ impl Plugin for TextInputPlugin {
     TextInputStyle,
     TextColor,
     TextInputQueue,
-    LineHeight,
+    LineHeight
 )]
 #[component(
     on_add = on_add_textinputnode,

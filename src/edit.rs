@@ -539,6 +539,17 @@ pub fn cursor_blink_system(
     }
 }
 
+pub fn reset_cursor_blink_on_receive_focus(
+    focus: Res<InputFocus>,
+    mut query: Query<&mut TextInputBuffer>,
+) {
+    if let Some(focused_entity) = focus.0
+        && let Ok(mut buffer) = query.get_mut(focused_entity)
+    {
+        buffer.cursor_blink_time = 0.0;
+    }
+}
+
 pub fn process_text_input_queues(
     mut query: Query<(
         Entity,
